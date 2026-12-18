@@ -2,7 +2,7 @@
 
 ## Overview
 
-BookStack is an open-source team documentation and knowledge-base system. Content is organised in a fixed hierarchy — Shelf → Book → Chapter → Page — and it ships with WYSIWYG and Markdown editors, full-text search, user and role management, and image/attachment uploads. This Compute Nest service runs on a single ECS instance whose image already contains the Docker runtime, and consists of two containers: `linuxserver/bookstack` (version v26.09.3 in this deployment) and `mysql:8.0` (database). The database is only reachable between containers and exposes no external port.
+BookStack is an open-source team documentation and knowledge-base system. Content is organised in a fixed hierarchy — Shelf → Book → Chapter → Page — and it ships with WYSIWYG and Markdown editors, full-text search, user and role management, and image/attachment uploads.
 
 ## Deployment
 
