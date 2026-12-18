@@ -1,24 +1,22 @@
-# BookStack Deployment Guide on Compute Nest
+# BookStack Community Edition on Compute Nest
 
 ## Overview
 
-BookStack is an open-source team documentation and knowledge-base system. Content is organised in a fixed hierarchy — Shelf → Book → Chapter → Page — and it ships with WYSIWYG and Markdown editors, full-text search, user and role management, and image/attachment uploads.
+BookStack is an open-source team documentation and knowledge-base system. Content is organised in a fixed hierarchy — Shelf → Book → Chapter → Page — and it ships with WYSIWYG and Markdown editors, full-text search, user and role management, and image/attachment uploads. This Compute Nest service runs on a single ECS instance whose image already contains the Docker runtime, and consists of two containers: `linuxserver/bookstack` (version v26.09.3 in this deployment) and `mysql:8.0` (database). The database is only reachable between containers and exposes no external port.
 
-This Compute Nest service runs on a single ECS instance. The custom image already contains the Docker runtime, and the service consists of two containers: `linuxserver/bookstack` (version v26.09.3 in this deployment) and `mysql:8.0` (database). The database is only reachable between containers and exposes no external port.
-
-The entry point is port 8080 on the instance's public IP. The service is authenticated with the **admin email** and **admin password** you provide at deployment time. The `admin@admin.com` account built into the image is replaced by your account, so no public default credential exists.
+The service is authenticated. The entry point is port 8080 on the instance's public IP, and you sign in with the **admin login email** and **admin login password** provided at deployment. The `admin@admin.com` account built into the image is replaced by your account, so no public default credential exists.
 
 ## Billing
 
 Deploying this service template itself is free. When you create a service instance you pay for:
 
-- ECS instance type (4 vCPU / 8 GiB or larger recommended)
+- ECS instance type (the template does not restrict instance families; 4 vCPU / 8 GiB or larger recommended)
 - System disk (fixed 200 GiB ESSD)
 - Public bandwidth (fixed 5 Mbps)
 
 Both pay-as-you-go and subscription billing are supported, and the estimated cost is shown before deployment.
 
-## RAM permissions
+## Required RAM permissions
 
 A RAM user needs the following policies before creating a service instance.
 
@@ -29,32 +27,25 @@ A RAM user needs the following policies before creating a service instance.
 | AliyunROSFullAccess | Manage Resource Orchestration Service |
 | AliyunComputeNestUserFullAccess | Manage Compute Nest consumer-side resources |
 
-## Deployment procedure
+## Deployment
 
 1. Open the service instance creation page, select the region and zone, and provide the instance type, instance password, admin login email and admin login password. You can create a new VPC or reuse an existing VPC and vSwitch.
 
    [Deploy link](https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&ServiceId=service-e6fbabd818c3418b8c1a)
 
-   ![Create service instance](create-instance.png)
+   ![Create instance](create-instance.png)
 
-   Required application parameters:
+2. Review the price and click **Create**.
 
-   | Parameter | Description |
-   | --- | --- |
-   | Admin login email | BookStack admin account, defaults to `admin@bookstack.io`; use your own address |
-   | Admin login password | 8–30 characters, used as-is after deployment |
+3. When the instance is deployed, the **Outputs** section shows `bookstack_8080_url`.
 
-2. Review the cost breakdown, click **Next: Confirm Order**, accept the terms and click **Create Now**.
-
-3. Wait until the instance reaches **Deployed**, then read `bookstack_8080_url` in the **Outputs** section of the instance detail page.
-
-   ![Instance detail](instance-detail.png)
+   ![Instance details](service-detail.png)
 
 4. Open `http://<public-ip>:8080` in a browser and sign in with the admin email and password to create your first shelf.
 
    ![BookStack UI](app.png)
 
-## After deployment
+## First use
 
 ### 1. Build the content hierarchy
 
@@ -64,38 +55,64 @@ The hierarchy is always Shelf → Book → Chapter → Page. The smallest useful
 
 When creating or editing a page you can switch between the WYSIWYG and Markdown editors. Both write to the same page content, so pick whichever the team prefers.
 
-### 3. Users and permissions
+### 3. Members and permissions
 
 Invite members under Administration → Users, and control who can view or edit through Roles. Shelves and books also have their own visibility settings, which is how teams separate internal notes from published docs.
 
-### 4. Health check and API
+### 4. Enable the REST API
 
-| Purpose | Address |
-| --- | --- |
-| Component health check | `http://<public-ip>:8080/status` (returns database / cache / session status) |
-| REST API | `http://<public-ip>:8080/api/...` (generate a token under Administration → API Tokens) |
+Generate a token under Administration → API Tokens, then call `http://<public-ip>:8080/api/...`. Requests without a token return 401, which is expected.
 
-API requests without a token return 401, which is expected.
-
-### 5. Data location and backup
+### 5. Back up data
 
 | Content | Location |
 | --- | --- |
 | Config, attachments, images, themes | `/opt/bookstack/config` on the instance |
 | Database | `/opt/bookstack/mysql` on the instance |
 
-Recreating the containers keeps this data, but releasing the instance deletes it. Back up both directories regularly.
+Recreating the containers keeps both directories, but releasing the instance deletes them, so back up regularly.
+
+## Parameters
+
+| Parameter | Description | Default |
+| --- | --- | --- |
+| VpcOption | NewVPC or ExistingVPC | NewVPC |
+| VpcCidrBlock | CIDR of the new VPC | 192.168.0.0/16 |
+| VSwitchCidrBlock | CIDR of the new vSwitch | 192.168.1.0/24 |
+| EcsInstanceType | ECS instance type (no instance family restriction) | none |
+| InstancePassword | ECS login password | none |
+| PayType | PostPaid or PrePaid | PostPaid |
+| PayPeriodUnit / PayPeriod | Billing cycle unit and length | Month / 1 |
+| ZoneId | Availability zone | none |
+| VpcId / VSwitchId | Existing VPC and vSwitch (ExistingVPC only) | empty |
+| AdminEmail | BookStack admin login email, must be a valid address | admin@bookstack.io |
+| AdminPassword | BookStack admin password, 8–30 characters | none |
+
+## Outputs
+
+| Output | Description |
+| --- | --- |
+| bookstack_8080_url | BookStack URL (port 8080) |
+| QuickStartGuide | Sign in with the admin email and password set at deployment |
+| SecurityNotice | Notes that the built-in default admin was replaced by your account |
+| DataDirectory | Locations of the config/attachment directory and the MySQL data directory |
 
 ## Security notes
 
-The service is reachable from the internet on port 8080 of the instance's public IP. Use a strong password and restrict the source IP range in the security group when access is not needed. For HTTPS, configure a reverse proxy and your own certificate on the instance.
+- The admin account is the email and password you set at deployment; the deployment script runs `bookstack:create-admin` to replace the image's built-in `admin@admin.com`.
+- The application handles sessions and CSRF checks, so unauthenticated requests to the back office redirect to the login page, and API calls without a token return 401.
+- `http://<public-ip>:8080/status` reports database / cache / session status and can be used for monitoring.
+- The database account and `APP_KEY` are generated randomly during deployment and written into configuration on the instance; no plaintext credentials appear in the template or this document.
+- The service is exposed on port 8080 of the public IP (the container listens on 80). Use a strong password and restrict the source IP range in the security group when access is not needed; for HTTPS, configure a reverse proxy and certificate on the instance.
+- Releasing the instance deletes the documents and the database, so back up `/opt/bookstack/config` and `/opt/bookstack/mysql` first.
 
-## Cleanup
+## FAQ
 
-Delete the service instance in the Compute Nest console to release the ECS instance, disks, EIP and network resources. This also removes the documents and the database, so back up first.
+**The login page rejects my credentials.**
+Sign in with the admin email and password entered at deployment, not with the ECS instance password. If they are lost, sign in to the instance over SSH and create a new admin with the `bookstack:create-admin` command inside the container, as described in the official documentation.
 
-## Support
+**Attachment or image upload fails.**
+Uploads are written to `/opt/bookstack/config` on the instance, so check that the system disk (fixed 200 GiB ESSD) still has free space.
 
-- Repository: https://github.com/BookStackApp/BookStack
-- Website: https://www.bookstackapp.com
-- Issues: GitHub Issues
+**The page does not load.**
+Confirm the service instance shows **Deployed**, then open `http://<public-ip>:8080/status` to check the container and database, and verify that the security group allows port 8080.
