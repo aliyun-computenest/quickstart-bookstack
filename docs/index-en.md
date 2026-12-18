@@ -58,9 +58,8 @@ Recreating the containers keeps both directories, but releasing the instance del
 
 ## Security notes
 
-- The admin account is the email and password you set at deployment; the deployment script runs `bookstack:create-admin` to replace the image's built-in `admin@admin.com`.
-- The application handles sessions and CSRF checks, so unauthenticated requests to the back office redirect to the login page, and API calls without a token return 401.
+- The deployment script runs `bookstack:create-admin` to replace the image's built-in `admin@admin.com`, so no public default credential exists.
+- The application handles sessions and CSRF checks, so unauthenticated requests to the back office redirect to the login page.
 - `http://<public-ip>:8080/status` reports database / cache / session status and can be used for monitoring.
 - The database account and `APP_KEY` are generated randomly during deployment and written into configuration on the instance; no plaintext credentials appear in the template or this document.
-- The service is exposed on port 8080 of the public IP (the container listens on 80). Use a strong password and restrict the source IP range in the security group when access is not needed; for HTTPS, configure a reverse proxy and certificate on the instance.
-- Releasing the instance deletes the documents and the database, so back up `/opt/bookstack/config` and `/opt/bookstack/mysql` first.
+- The service is reachable straight from the public IP. Use a strong password and restrict the source IP range in the security group when access is not needed; for HTTPS, configure a reverse proxy and certificate on the instance.

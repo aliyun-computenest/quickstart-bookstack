@@ -60,9 +60,8 @@ BookStack 的固定层级是 Shelf → Book → Chapter → Page。最小可用�
 
 ## 安全与使用说明
 
-- 管理员账号即部署时填写的邮箱与密码，部署脚本会用 `bookstack:create-admin` 覆盖镜像内置的 `admin@admin.com`，实例不存在公开默认口令。
-- 应用自带会话与 CSRF 校验，未登录访问后台会跳回登录页；未携带令牌的 API 请求返回 401。
+- 部署脚本会用 `bookstack:create-admin` 覆盖镜像内置的 `admin@admin.com`，实例不存在公开默认口令。
+- 应用自带会话与 CSRF 校验，未登录访问后台会跳回登录页。
 - 健康检查地址 `http://<实例公网IP>:8080/status` 返回 database / cache / session 三项状态，可用于监控。
 - 数据库账号与 `APP_KEY` 在部署时随机生成并写入实例内配置，模板与文档中都不出现明文。
-- 服务通过公网 IP 的 8080 端口对外暴露（容器内监听 80），请使用强密码，并在不需要访问时通过安全组限制来源 IP；如需 HTTPS，可在实例上自行配置反向代理与证书。
-- 释放服务实例会同时删除文档数据与数据库，请提前备份 `/opt/bookstack/config` 与 `/opt/bookstack/mysql`。
+- 服务直接暴露在公网 IP 上，请使用强密码，不需要访问时在安全组中限制来源 IP；如需 HTTPS，可在实例上自行配置反向代理与证书。
