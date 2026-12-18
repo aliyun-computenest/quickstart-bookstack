@@ -35,6 +35,13 @@ A RAM user needs the following policies before creating a service instance.
 
    ![Create instance](create-instance.png)
 
+   Application parameters:
+
+   | Parameter | Description |
+   | --- | --- |
+   | Admin login email | BookStack admin account, defaults to `admin@bookstack.io`; use your own address |
+   | Admin login password | 8–30 characters, allowed beyond letters and digits: `._~!@#%^&*+=:-` |
+
 2. Review the price and click **Create**.
 
 3. When the instance is deployed, the **Outputs** section shows `bookstack_8080_url`.
@@ -72,31 +79,6 @@ Generate a token under Administration → API Tokens, then call `http://<public-
 
 Recreating the containers keeps both directories, but releasing the instance deletes them, so back up regularly.
 
-## Parameters
-
-| Parameter | Description | Default |
-| --- | --- | --- |
-| VpcOption | NewVPC or ExistingVPC | NewVPC |
-| VpcCidrBlock | CIDR of the new VPC | 192.168.0.0/16 |
-| VSwitchCidrBlock | CIDR of the new vSwitch | 192.168.1.0/24 |
-| EcsInstanceType | ECS instance type (no instance family restriction) | none |
-| InstancePassword | ECS login password | none |
-| PayType | PostPaid or PrePaid | PostPaid |
-| PayPeriodUnit / PayPeriod | Billing cycle unit and length | Month / 1 |
-| ZoneId | Availability zone | none |
-| VpcId / VSwitchId | Existing VPC and vSwitch (ExistingVPC only) | empty |
-| AdminEmail | BookStack admin login email, must be a valid address | admin@bookstack.io |
-| AdminPassword | BookStack admin password, 8–30 characters | none |
-
-## Outputs
-
-| Output | Description |
-| --- | --- |
-| bookstack_8080_url | BookStack URL (port 8080) |
-| QuickStartGuide | Sign in with the admin email and password set at deployment |
-| SecurityNotice | Notes that the built-in default admin was replaced by your account |
-| DataDirectory | Locations of the config/attachment directory and the MySQL data directory |
-
 ## Security notes
 
 - The admin account is the email and password you set at deployment; the deployment script runs `bookstack:create-admin` to replace the image's built-in `admin@admin.com`.
@@ -105,14 +87,3 @@ Recreating the containers keeps both directories, but releasing the instance del
 - The database account and `APP_KEY` are generated randomly during deployment and written into configuration on the instance; no plaintext credentials appear in the template or this document.
 - The service is exposed on port 8080 of the public IP (the container listens on 80). Use a strong password and restrict the source IP range in the security group when access is not needed; for HTTPS, configure a reverse proxy and certificate on the instance.
 - Releasing the instance deletes the documents and the database, so back up `/opt/bookstack/config` and `/opt/bookstack/mysql` first.
-
-## FAQ
-
-**The login page rejects my credentials.**
-Sign in with the admin email and password entered at deployment, not with the ECS instance password. If they are lost, sign in to the instance over SSH and create a new admin with the `bookstack:create-admin` command inside the container, as described in the official documentation.
-
-**Attachment or image upload fails.**
-Uploads are written to `/opt/bookstack/config` on the instance, so check that the system disk (fixed 200 GiB ESSD) still has free space.
-
-**The page does not load.**
-Confirm the service instance shows **Deployed**, then open `http://<public-ip>:8080/status` to check the container and database, and verify that the security group allows port 8080.

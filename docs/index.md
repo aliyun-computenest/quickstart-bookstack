@@ -37,6 +37,13 @@ BookStack 是一款开源的团队文档与知识库系统，按「书架 → �
 
    ![创建服务实例](create-instance.png)
 
+   应用参数需填写管理员登录邮箱与管理员登录密码：
+
+   | 参数 | 说明 |
+   | --- | --- |
+   | 管理员登录邮箱 | BookStack 管理员账号，默认 `admin@bookstack.io`，建议改成自己的邮箱 |
+   | 管理员登录密码 | 8–30 位，可用字符为字母、数字与 `._~!@#%^&*+=:-` |
+
 2. 确认询价明细后点击 **下一步：确认订单**，同意服务协议并点击 **立即创建**。
 
 3. 等待服务实例部署完成。部署完成后，在服务实例详情页的 **输出** 区域查看 `bookstack_8080_url` 访问地址。服务详情页信息如下：
@@ -74,31 +81,6 @@ BookStack 的固定层级是 Shelf → Book → Chapter → Page。最小可用�
 
 重建容器不会丢失这两个目录的数据，但释放实例会一并删除，请定期备份。
 
-## 参数说明
-
-| 参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| VpcOption | 网络类型，新建 VPC 或使用已有 VPC | NewVPC |
-| VpcCidrBlock | 新建 VPC 的网段 | 192.168.0.0/16 |
-| VSwitchCidrBlock | 新建交换机的网段 | 192.168.1.0/24 |
-| EcsInstanceType | ECS 实例规格，模板不限定规格族 | 无 |
-| InstancePassword | 实例登录密码 | 无 |
-| PayType | 付费类型 | PostPaid |
-| PayPeriodUnit / PayPeriod | 包年包月的周期单位与时长 | Month / 1 |
-| ZoneId | 可用区 | 无 |
-| VpcId / VSwitchId | 已有 VPC 与交换机 ID（选择已有 VPC 时填写） | 空 |
-| AdminEmail | BookStack 管理员登录邮箱，需为合法邮箱格式 | admin@bookstack.io |
-| AdminPassword | BookStack 管理员登录密码，8–30 位 | 无 |
-
-## 输出说明
-
-| 输出 | 说明 |
-| --- | --- |
-| bookstack_8080_url | BookStack 访问地址（端口 8080） |
-| QuickStartGuide | 用部署时设置的管理员邮箱与密码登录后台 |
-| SecurityNotice | 默认管理员已被你的账号覆盖的安全说明 |
-| DataDirectory | 配置/附件目录与 MySQL 数据目录的位置说明 |
-
 ## 安全与使用说明
 
 - 管理员账号即部署时填写的邮箱与密码，部署脚本会用 `bookstack:create-admin` 覆盖镜像内置的 `admin@admin.com`，实例不存在公开默认口令。
@@ -107,14 +89,3 @@ BookStack 的固定层级是 Shelf → Book → Chapter → Page。最小可用�
 - 数据库账号与 `APP_KEY` 在部署时随机生成并写入实例内配置，模板与文档中都不出现明文。
 - 服务通过公网 IP 的 8080 端口对外暴露（容器内监听 80），请使用强密码，并在不需要访问时通过安全组限制来源 IP；如需 HTTPS，可在实例上自行配置反向代理与证书。
 - 释放服务实例会同时删除文档数据与数据库，请提前备份 `/opt/bookstack/config` 与 `/opt/bookstack/mysql`。
-
-## 常见问题
-
-**登录页提示账号或密码错误？**
-登录凭据是部署时填写的管理员邮箱与密码，不是实例登录密码。若遗忘，可 SSH 登录实例，参照官方文档在容器内执行 `bookstack:create-admin` 命令新建管理员账号。
-
-**附件或图片上传失败？**
-附件写入实例的 `/opt/bookstack/config` 目录，请确认系统盘仍有可用空间（模板固定 200 GiB ESSD）。
-
-**页面打不开？**
-先在服务实例详情页确认状态为「已部署」，再访问 `http://<实例公网IP>:8080/status` 检查容器与数据库是否正常；仍不通时检查安全组是否放行 8080 端口。
