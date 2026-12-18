@@ -8,18 +8,9 @@ BookStack 是一款开源的团队文档与知识库系统，按「书架 → �
 
 ### 部署步骤
 
-1. 打开计算巢服务实例创建页面，选择部署地域与可用区，填写实例规格、实例密码、管理员登录邮箱与管理员登录密码。网络可选择新建 VPC，也可以选择已有的 VPC 与交换机。
-
-   [部署链接](https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&ServiceId=service-e6fbabd818c3418b8c1a)
+1. 单击[部署链接](https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&ServiceId=service-e6fbabd818c3418b8c1a)，进入服务实例部署界面，根据界面提示，填写参数完成部署。
 
    ![创建服务实例](create-instance.png)
-
-   应用参数需填写管理员登录邮箱与管理员登录密码：
-
-   | 参数 | 说明 |
-   | --- | --- |
-   | 管理员登录邮箱 | BookStack 管理员账号，默认 `admin@bookstack.io`，建议改成自己的邮箱 |
-   | 管理员登录密码 | 8–30 位，可用字符为字母、数字与 `._~!@#%^&*+=:-` |
 
 2. 确认询价明细后点击 **下一步：确认订单**，同意服务协议并点击 **立即创建**。
 

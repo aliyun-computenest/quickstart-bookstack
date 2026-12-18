@@ -6,18 +6,9 @@ BookStack is an open-source team documentation and knowledge-base system. Conten
 
 ## Deployment
 
-1. Open the service instance creation page, select the region and zone, and provide the instance type, instance password, admin login email and admin login password. You can create a new VPC or reuse an existing VPC and vSwitch.
-
-   [Deploy link](https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&ServiceId=service-e6fbabd818c3418b8c1a)
+1. Click [Deployment Link](https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&ServiceId=service-e6fbabd818c3418b8c1a) to enter the service instance deployment page, and fill in the parameters according to the interface prompts to complete the deployment.
 
    ![Create instance](create-instance.png)
-
-   Application parameters:
-
-   | Parameter | Description |
-   | --- | --- |
-   | Admin login email | BookStack admin account, defaults to `admin@bookstack.io`; use your own address |
-   | Admin login password | 8–30 characters, allowed beyond letters and digits: `._~!@#%^&*+=:-` |
 
 2. Review the price and click **Create**.
 
