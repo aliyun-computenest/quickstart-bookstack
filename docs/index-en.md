@@ -6,27 +6,6 @@ BookStack is an open-source team documentation and knowledge-base system. Conten
 
 The service is authenticated. The entry point is port 8080 on the instance's public IP, and you sign in with the **admin login email** and **admin login password** provided at deployment. The `admin@admin.com` account built into the image is replaced by your account, so no public default credential exists.
 
-## Billing
-
-Deploying this service template itself is free. When you create a service instance you pay for:
-
-- ECS instance type (the template does not restrict instance families; 4 vCPU / 8 GiB or larger recommended)
-- System disk (fixed 200 GiB ESSD)
-- Public bandwidth (fixed 5 Mbps)
-
-Both pay-as-you-go and subscription billing are supported, and the estimated cost is shown before deployment.
-
-## Required RAM permissions
-
-A RAM user needs the following policies before creating a service instance.
-
-| Policy name | Description |
-| --- | --- |
-| AliyunECSFullAccess | Manage ECS |
-| AliyunVPCFullAccess | Manage VPC |
-| AliyunROSFullAccess | Manage Resource Orchestration Service |
-| AliyunComputeNestUserFullAccess | Manage Compute Nest consumer-side resources |
-
 ## Deployment
 
 1. Open the service instance creation page, select the region and zone, and provide the instance type, instance password, admin login email and admin login password. You can create a new VPC or reuse an existing VPC and vSwitch.
