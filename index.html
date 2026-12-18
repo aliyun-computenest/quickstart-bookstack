@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="计算巢是阿里云开放给企业应用服务商的服务管理平台。服务商能够在计算巢上发布私有化部署服务，为其客户提供云上软件一键部署的能力；同时也支持全托管模式的服务，赋能服务商托管其客户资源。">
+  <title>中文 - Aliyun 计算巢 x BookStack</title>
+
+  <link rel="shortcut icon" href="img/favicon.ico">
+
+  <link rel="stylesheet" href="https://unpkg.com/purecss@1.0.0/build/pure-min.css">
+  <link rel="stylesheet" href="css/theme.css">
+  
+
+  
+
+  
+  
+
+  
+    <script src="search/main.js"></script>
+  
+
+  
+
+  <script src="js/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</head>
+
+<body>
+  <div class="container">
+    <div class="nav">
+      <div class="nav-inner">
+        <div class="logo">
+          <img src="./img/logo-2x.png">
+        </div>
+        <div class="nav-list">
+          <ul>
+          
+              <li><a href="#bookstack">BookStack社区版计算巢部署文档</a></li>
+              
+                  <li><a href="#_1">服务说明</a></li>
+                  
+              
+                  <li><a href="#_2">服务实例部署流程</a></li>
+                  
+                      <li class="li-h3"><a href="#_3">部署步骤</a></li>
+                  
+              
+                  <li><a href="#_4">首次使用配置</a></li>
+                  
+                      <li class="li-h3"><a href="#1">1. 建立内容层级</a></li>
+                  
+                      <li class="li-h3"><a href="#2">2. 两种编辑器</a></li>
+                  
+                      <li class="li-h3"><a href="#3">3. 邀请成员与设置权限</a></li>
+                  
+                      <li class="li-h3"><a href="#4-rest-api">4. 启用 REST API</a></li>
+                  
+                      <li class="li-h3"><a href="#5">5. 数据备份</a></li>
+                  
+              
+                  <li><a href="#_5">安全与使用说明</a></li>
+                  
+              
+          
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="content theme-github">
+      
+      <div class="content-inner">        
+        
+        <h1 id="bookstack">BookStack社区版计算巢部署文档</h1>
+<h2 id="_1">服务说明</h2>
+<p>BookStack 是一款开源的团队文档与知识库系统，按「书架 → 书籍 → 章节 → 页面」的层级组织内容，支持所见即所得编辑与 Markdown 写作、全文搜索、用户与角色权限管理，以及附件与图片上传。</p>
+<h2 id="_2">服务实例部署流程</h2>
+<h3 id="_3">部署步骤</h3>
+<ol>
+<li>单击<a href="https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&amp;ServiceId=service-e6fbabd818c3418b8c1a">部署链接</a>，进入服务实例部署界面，根据界面提示，填写参数完成部署。</li>
+</ol>
+<p><img alt="创建服务实例" src="create-instance.png" /></p>
+<ol>
+<li>
+<p>确认询价明细后点击 <strong>下一步：确认订单</strong>，同意服务协议并点击 <strong>立即创建</strong>。</p>
+</li>
+<li>
+<p>等待服务实例部署完成。部署完成后，在服务实例详情页的 <strong>输出</strong> 区域查看 <code>bookstack_8080_url</code> 访问地址。服务详情页信息如下：</p>
+</li>
+</ol>
+<p><img alt="服务详情" src="service-detail.png" /></p>
+<ol>
+<li>用浏览器打开 <code>http://&lt;实例公网IP&gt;:8080</code>，使用管理员登录邮箱与密码登录，即可创建第一个书架。</li>
+</ol>
+<p><img alt="BookStack 界面" src="app.png" /></p>
+<h2 id="_4">首次使用配置</h2>
+<h3 id="1">1. 建立内容层级</h3>
+<p>BookStack 的固定层级是 Shelf → Book → Chapter → Page。最小可用结构是一本书加若干页面：先进入 Books 新建书籍，再在书里新建章节与页面。</p>
+<h3 id="2">2. 两种编辑器</h3>
+<p>新建或编辑页面时可切换 WYSIWYG（所见即所得）与 Markdown 编辑器，两者写入的是同一份页面内容，按团队习惯选一种即可。</p>
+<h3 id="3">3. 邀请成员与设置权限</h3>
+<p>在 Administration → Users 邀请成员，在 Roles 里按角色控制谁能看、谁能改；书架与书籍级别还能单独设置可见范围，用于区分内部资料与对外文档。</p>
+<h3 id="4-rest-api">4. 启用 REST API</h3>
+<p>在 Administration → API Tokens 生成令牌后，调用 <code>http://&lt;实例公网IP&gt;:8080/api/...</code>。未携带令牌的 API 请求返回 401，属预期行为。</p>
+<h3 id="5">5. 数据备份</h3>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>配置、附件、图片、主题</td>
+<td>实例 <code>/opt/bookstack/config</code></td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>实例 <code>/opt/bookstack/mysql</code></td>
+</tr>
+</tbody>
+</table>
+<p>重建容器不会丢失这两个目录的数据，但释放实例会一并删除，请定期备份。</p>
+<h2 id="_5">安全与使用说明</h2>
+<ul>
+<li>部署脚本会用 <code>bookstack:create-admin</code> 覆盖镜像内置的 <code>admin@admin.com</code>，实例不存在公开默认口令。</li>
+<li>应用自带会话与 CSRF 校验，未登录访问后台会跳回登录页。</li>
+<li>健康检查地址 <code>http://&lt;实例公网IP&gt;:8080/status</code> 返回 database / cache / session 三项状态，可用于监控。</li>
+<li>数据库账号与 <code>APP_KEY</code> 在部署时随机生成并写入实例内配置，模板与文档中都不出现明文。</li>
+<li>服务直接暴露在公网 IP 上，请使用强密码，不需要访问时在安全组中限制来源 IP；如需 HTTPS，可在实例上自行配置反向代理与证书。</li>
+</ul>
+        
+      </div>
+
+      <div class="copyrights">© 2009-2022 Aliyun.com 版权所有</div>
+    </div>
+  </div>
+  
+  <!--
+  MkDocs version      : 1.6.1
+  Docs Build Date UTC : 2026-12-18 08:35:21.304920+00:00
+  -->
+</body>
+</html>

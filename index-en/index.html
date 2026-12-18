@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="计算巢是阿里云开放给企业应用服务商的服务管理平台。服务商能够在计算巢上发布私有化部署服务，为其客户提供云上软件一键部署的能力；同时也支持全托管模式的服务，赋能服务商托管其客户资源。">
+  <title>English - Aliyun 计算巢 x BookStack</title>
+
+  <link rel="shortcut icon" href="../img/favicon.ico">
+
+  <link rel="stylesheet" href="https://unpkg.com/purecss@1.0.0/build/pure-min.css">
+  <link rel="stylesheet" href="../css/theme.css">
+  
+
+  
+
+  
+  
+
+  
+    <script src="../search/main.js"></script>
+  
+
+  
+
+  <script src="../js/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</head>
+
+<body>
+  <div class="container">
+    <div class="nav">
+      <div class="nav-inner">
+        <div class="logo">
+          <img src="./img/logo-2x.png">
+        </div>
+        <div class="nav-list">
+          <ul>
+          
+              <li><a href="#bookstack-community-edition-on-compute-nest">BookStack Community Edition on Compute Nest</a></li>
+              
+                  <li><a href="#overview">Overview</a></li>
+                  
+              
+                  <li><a href="#deployment">Deployment</a></li>
+                  
+              
+                  <li><a href="#first-use">First use</a></li>
+                  
+                      <li class="li-h3"><a href="#1-build-the-content-hierarchy">1. Build the content hierarchy</a></li>
+                  
+                      <li class="li-h3"><a href="#2-two-editors">2. Two editors</a></li>
+                  
+                      <li class="li-h3"><a href="#3-members-and-permissions">3. Members and permissions</a></li>
+                  
+                      <li class="li-h3"><a href="#4-enable-the-rest-api">4. Enable the REST API</a></li>
+                  
+                      <li class="li-h3"><a href="#5-back-up-data">5. Back up data</a></li>
+                  
+              
+                  <li><a href="#security-notes">Security notes</a></li>
+                  
+              
+          
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="content theme-github">
+      
+      <div class="content-inner">        
+        
+        <h1 id="bookstack-community-edition-on-compute-nest">BookStack Community Edition on Compute Nest</h1>
+<h2 id="overview">Overview</h2>
+<p>BookStack is an open-source team documentation and knowledge-base system. Content is organised in a fixed hierarchy — Shelf → Book → Chapter → Page — and it ships with WYSIWYG and Markdown editors, full-text search, user and role management, and image/attachment uploads.</p>
+<h2 id="deployment">Deployment</h2>
+<ol>
+<li>Click <a href="https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&amp;ServiceId=service-e6fbabd818c3418b8c1a">Deployment Link</a> to enter the service instance deployment page, and fill in the parameters according to the interface prompts to complete the deployment.</li>
+</ol>
+<p><img alt="Create instance" src="../create-instance.png" /></p>
+<ol>
+<li>
+<p>Review the price and click <strong>Create</strong>.</p>
+</li>
+<li>
+<p>When the instance is deployed, the <strong>Outputs</strong> section shows <code>bookstack_8080_url</code>.</p>
+</li>
+</ol>
+<p><img alt="Instance details" src="../service-detail.png" /></p>
+<ol>
+<li>Open <code>http://&lt;public-ip&gt;:8080</code> in a browser and sign in with the admin email and password to create your first shelf.</li>
+</ol>
+<p><img alt="BookStack UI" src="../app.png" /></p>
+<h2 id="first-use">First use</h2>
+<h3 id="1-build-the-content-hierarchy">1. Build the content hierarchy</h3>
+<p>The hierarchy is always Shelf → Book → Chapter → Page. The smallest useful structure is one book with a few pages: create a book under Books, then add chapters and pages inside it.</p>
+<h3 id="2-two-editors">2. Two editors</h3>
+<p>When creating or editing a page you can switch between the WYSIWYG and Markdown editors. Both write to the same page content, so pick whichever the team prefers.</p>
+<h3 id="3-members-and-permissions">3. Members and permissions</h3>
+<p>Invite members under Administration → Users, and control who can view or edit through Roles. Shelves and books also have their own visibility settings, which is how teams separate internal notes from published docs.</p>
+<h3 id="4-enable-the-rest-api">4. Enable the REST API</h3>
+<p>Generate a token under Administration → API Tokens, then call <code>http://&lt;public-ip&gt;:8080/api/...</code>. Requests without a token return 401, which is expected.</p>
+<h3 id="5-back-up-data">5. Back up data</h3>
+<table>
+<thead>
+<tr>
+<th>Content</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Config, attachments, images, themes</td>
+<td><code>/opt/bookstack/config</code> on the instance</td>
+</tr>
+<tr>
+<td>Database</td>
+<td><code>/opt/bookstack/mysql</code> on the instance</td>
+</tr>
+</tbody>
+</table>
+<p>Recreating the containers keeps both directories, but releasing the instance deletes them, so back up regularly.</p>
+<h2 id="security-notes">Security notes</h2>
+<ul>
+<li>The deployment script runs <code>bookstack:create-admin</code> to replace the image's built-in <code>admin@admin.com</code>, so no public default credential exists.</li>
+<li>The application handles sessions and CSRF checks, so unauthenticated requests to the back office redirect to the login page.</li>
+<li><code>http://&lt;public-ip&gt;:8080/status</code> reports database / cache / session status and can be used for monitoring.</li>
+<li>The database account and <code>APP_KEY</code> are generated randomly during deployment and written into configuration on the instance; no plaintext credentials appear in the template or this document.</li>
+<li>The service is reachable straight from the public IP. Use a strong password and restrict the source IP range in the security group when access is not needed; for HTTPS, configure a reverse proxy and certificate on the instance.</li>
+</ul>
+        
+      </div>
+
+      <div class="copyrights">© 2009-2022 Aliyun.com 版权所有</div>
+    </div>
+  </div>
+  
+  <!--
+  MkDocs version      : 1.6.1
+  Docs Build Date UTC : 2026-12-18 08:35:21.311798+00:00
+  -->
+</body>
+</html>
