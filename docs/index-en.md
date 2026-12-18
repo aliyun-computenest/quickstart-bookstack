@@ -4,8 +4,6 @@
 
 BookStack is an open-source team documentation and knowledge-base system. Content is organised in a fixed hierarchy — Shelf → Book → Chapter → Page — and it ships with WYSIWYG and Markdown editors, full-text search, user and role management, and image/attachment uploads. This Compute Nest service runs on a single ECS instance whose image already contains the Docker runtime, and consists of two containers: `linuxserver/bookstack` (version v26.09.3 in this deployment) and `mysql:8.0` (database). The database is only reachable between containers and exposes no external port.
 
-The service is authenticated. The entry point is port 8080 on the instance's public IP, and you sign in with the **admin login email** and **admin login password** provided at deployment. The `admin@admin.com` account built into the image is replaced by your account, so no public default credential exists.
-
 ## Deployment
 
 1. Open the service instance creation page, select the region and zone, and provide the instance type, instance password, admin login email and admin login password. You can create a new VPC or reuse an existing VPC and vSwitch.
